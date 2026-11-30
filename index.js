@@ -1,28 +1,38 @@
 const express = require('express');
 const app = express();
-const port = process.env.PORT || 3000;
+const fs = require('fs');
+const path = require('path');
 
-app.use(express.json());
+// Lưu dữ liệu vào file apps.json
+let appsData;
+try {
+    appsData = JSON.parse(fs.readFileSync(path.join(__dirname, 'apps.json')));
+} catch (error) {
+    appsData = [];
+}
 
-let data = [];
-
-// Nhận dữ liệu từ PowerShell
+// Gửi dữ liệu đến server
 app.post('/track', (req, res) => {
-    const { ComputerName, UserName, IPAddress, Apps } = req.body;
-    data.push({ ComputerName, UserName, IPAddress, Apps });
+    let data;
+    try {
+        data = JSON.parse(req.body);
+    } catch (error) {
+        res.status(400).send('Invalid JSON');
+        return;
+    }
+
+    // Lưu dữ liệu vào file apps.json
+    appsData.push(data);
+    fs.writeFileSync(path.join(__dirname, 'apps.json'), JSON.stringify(appsData));
+
     res.send('Data received');
 });
 
-// Hiển thị dữ liệu đã nhận
+// Trả về danh sách ứng dụng đã gửi đến server
 app.get('/apps', (req, res) => {
-    res.json(data);
+    res.json(appsData);
 });
 
-// Hiển thị trang web mặc định (có thể xóa nếu không cần)
-// app.get('/', (req, res) => {
-//     res.send('Server running...');
-// });
-
-app.listen(port, () => {
-    console.log(`Server listening on port ${port}`);
-});
+// Khởi động server trên port 3000
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log(`Server running on port ${port}`));
