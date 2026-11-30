@@ -6,23 +6,22 @@ app.use(express.json());
 
 let data = [];
 
-app.post('/track/:app', (req, res) => {
-    const appName = req.params.app;
-    const { ComputerName, UserName, IPAddress } = req.body;
-    data.push({ appName, ComputerName, UserName, IPAddress });
+// Nhận dữ liệu từ PowerShell
+app.post('/track', (req, res) => {
+    const { ComputerName, UserName, IPAddress, Apps } = req.body;
+    data.push({ ComputerName, UserName, IPAddress, Apps });
     res.send('Data received');
 });
 
-app.post('/new/:app', (req, res) => {
-    const appName = req.params.app;
-    const { ComputerName, UserName, IPAddress } = req.body;
-    // Xử lý ứng dụng mới xuất hiện
-    res.send('New app detected');
-});
-
+// Hiển thị dữ liệu đã nhận
 app.get('/apps', (req, res) => {
     res.json(data);
 });
+
+// Hiển thị trang web mặc định (có thể xóa nếu không cần)
+// app.get('/', (req, res) => {
+//     res.send('Server running...');
+// });
 
 app.listen(port, () => {
     console.log(`Server listening on port ${port}`);
