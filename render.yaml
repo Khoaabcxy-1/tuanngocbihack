@@ -1,4 +1,10 @@
-version: 2
-static:
-  type: static
-  root: .
+services:
+  - type: web
+    name: connect-server
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
